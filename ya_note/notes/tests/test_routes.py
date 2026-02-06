@@ -57,4 +57,32 @@ class TestRoutes(TestCase):
                     response = self.client.get(url)
                     self.assertEqual(response.status_code, status)
 
-    def test_
+    def test_redirects_for_anonymous_user(self):
+        """Переадресация анонимного пользователя на страницу логина."""
+        login_url = reverse('users:login')
+        #  страницы без slug
+        pages_without_slug = (
+            'notes:list',
+            'notes:add',
+            'notes:success',
+        )
+        for name in pages_without_slug:
+            with self.subTest(name=name):
+                url = reverse(name)
+                #  адрес перенаправления
+                redirect_url = f'{login_url}?next={url}'
+                response = self.client.get(url)
+                self.assertRedirects(response, redirect_url)
+        #  страницы с slug
+        pages_with_slug = (
+            'notes:detail',
+            'notes:edit',
+            'notes:delete',
+        )
+        for name in pages_with_slug:
+            with self.subTest(name=name):
+                url = reverse(name, args=(self.note.slug,))
+                #  адрес перенаправления
+                redirect_url = f'{login_url}?next={url}'
+                response = self.client.get(url)
+                self.assertRedirects(response, redirect_url)
