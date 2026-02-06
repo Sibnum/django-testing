@@ -31,15 +31,15 @@ class TestRoutes(TestCase):
         self.assertEqual(responce.status_code, HTTPStatus.OK)
 
     def test_pages_for_auth_user(self):
-        """Доступность страниц для пользователя"""
+        """Доступность страниц для пользователя."""
         urls = (
-            ('notes:list', None),
-            ('notes:success', None),
-            ('notes:add', None),
+            ('notes:list'),
+            ('notes:success'),
+            ('notes:add'),
         )
-        for name, args in urls:
+        for name in urls:
             with self.subTest(name=name):
-                url = reverse(name, args=args)
+                url = reverse(name)
                 response = self.user_client.get(url)
                 self.assertEqual(response.status_code, HTTPStatus.OK)
 
@@ -86,3 +86,16 @@ class TestRoutes(TestCase):
                 redirect_url = f'{login_url}?next={url}'
                 response = self.client.get(url)
                 self.assertRedirects(response, redirect_url)
+
+    def test_pages_for_all_users(self):
+        """Доступность страниц регистрации, входа и выхода для всех."""
+        urls = (
+            ('users:signup'),
+            ('users:login'),
+            ('users:logout'),
+        )
+        for name in urls:
+            with self.subTest(name=name):
+                url = reverse(name)
+                response = self.client.post(url)
+                self.assertEqual(response.status_code, HTTPStatus.OK)
