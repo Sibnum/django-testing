@@ -2,6 +2,7 @@ from http import HTTPStatus
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
+from notes.models import Note
 
 User = get_user_model()
 
@@ -11,10 +12,17 @@ class TestRoutes(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        """Создаёт аутентифицированного пользователя."""
+        """Создаёт общие статические данные."""
+        # залогиненный пользователь auth_user
         cls.user = User.objects.create(username='auth_user')
         cls.user_client = Client()
-        cls.user_client.force_login(cls.user)  # auth_user залогинен в клиенте
+        cls.user_client.force_login(cls.user)
+        # автор заметки
+        cls.author = User.objects.create(username='author')
+        #  заметка
+        cls.note = Note.objects.create(
+            title='Заметка', text='Текст заметки', author=cls.author
+        )
 
     def test_home_page_for_anonymous_user(self):
         """Доступность домашней страницы для анонимного пользователя."""
@@ -22,20 +30,29 @@ class TestRoutes(TestCase):
         responce = self.client.get(url)
         self.assertEqual(responce.status_code, HTTPStatus.OK)
 
-    def test_notes_page_for_auth_user(self):
-        """Доступность страницы notes/ для пользователя."""
-        url = reverse('notes:list')
-        response = self.user_client.get(url)
-        self.assertEqual(response.status_code, HTTPStatus.OK)
+    def test_pages_for_auth_user(self):
+        """Доступность страниц для пользователя"""
+        urls = (
+            ('notes:list', None),
+            ('notes:success', None),
+            ('notes:add', None),
+        )
+        for name, args in urls:
+            with self.subTest(name=name):
+                url = reverse(name, args=args)
+                response = self.user_client.get(url)
+                self.assertEqual(response.status_code, HTTPStatus.OK)
 
-    def test_done_page_for_auth_user(self):
-        """Доступность страницы done/ для пользователя."""
-        url = reverse('notes:success')
-        response = self.user_client.get(url)
-        self.assertEqual(response.status_code, HTTPStatus.OK)
-
-    def test_add_page_for_auth_user(self):
-        """Доступность страницы add/ для пользователя."""
-        url = reverse('notes:add')
-        response = self.user_client.get(url)
-        self.assertEqual(response.status_code, HTTPStatus.OK)
+    def test_availability_for_note_detail_delete_edit(self):
+        """Доступность заметки, удаления и редактирования только автору."""
+        users_statuses = (
+            (self.author, HTTPStatus.OK),
+            (self.user, HTTPStatus.NOT_FOUND),
+        )
+        for user, status in users_statuses:
+            self.client.force_login(user)
+            for name in ('notes:detail', 'notes:delete', 'notes:edit'):
+                with self.subTest(user=user, name=name):
+                    url = reverse(name, args=(self.note.slug,))
+                    response = self.client.get(url)
+                    self.assertEqual(response.status_code, status)
