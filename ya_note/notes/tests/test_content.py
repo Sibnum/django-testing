@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from notes.forms import NoteForm
 from notes.models import Note
 
 User = get_user_model()
@@ -60,3 +61,14 @@ class TestContent(TestCase):
         self.assertIn(self.note_second_author, object_list)
         # заметка первого автора не входит в список
         self.assertNotIn(self.note_first_author, object_list)
+
+    def test_add_and_edit_pages_has_form(self):
+        """Наличие формы в страницах добавления и редактирования заметки."""
+        urls = (
+            reverse('notes:add'),
+            reverse('notes:edit', args=(self.note_first_author.slug,))
+        )
+        for url in urls:
+            response = self.first_author_client.get(url)
+            self.assertIn('form', response.context)
+            self.assertIsInstance(response.context['form'], NoteForm)
