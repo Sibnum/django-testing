@@ -7,16 +7,6 @@ from notes.models import Note
 User = get_user_model()
 
 
-from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
-from django.urls import reverse
-
-from notes.forms import NoteForm
-from notes.models import Note
-
-User = get_user_model()
-
-
 class TestLogic(TestCase):
     """Тестирование логики."""
 
@@ -70,3 +60,32 @@ class TestLogic(TestCase):
         self.assertEqual(note.author, self.first_author)
         self.assertEqual(note.title, 'Новая заметка')
         self.assertEqual(note.text, 'Текст новой заметки')
+
+    def test_cannot_create_notes_with_same_slug(self):
+        """Невозможность создания двух заметок с одинаковым slug."""
+        note_data_1 = {
+            'title': 'Первая заметка',
+            'text': 'Текст первой заметки',
+            'slug': 'same-slug'
+        }
+        response = self.first_author_client.post(
+            reverse('notes:add'), data=note_data_1
+        )
+        self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
+
+        note_data_2 = {
+            'title': 'Вторая заметка',
+            'text': 'Текст второй заметки',
+            'slug': 'same-slug'
+        }
+        response = self.second_author_client.post(
+            reverse('notes:add'), data=note_data_2
+        )
+        self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
+        form = response.context['form']
+        self.assertIn('slug', form.errors)
+        self.assertEqual(
+            form.errors['slug'],
+            (['same-slug - такой slug уже существует, '
+             'придумайте уникальное значение!'])
+        )
