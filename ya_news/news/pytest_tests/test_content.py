@@ -1,10 +1,12 @@
 import pytest
+from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
-from news.models import News
+from news.models import News, Comment
 from datetime import timedelta
 
+User = get_user_model()
 
 @pytest.mark.django_db
 def test_news_count_on_home_page(client):
@@ -35,3 +37,24 @@ def test_news_ordering_on_home_page(client):
     news_list = response.context['object_list']
     dates = [news.date for news in news_list]
     assert dates == sorted(dates, reverse=True)
+
+
+@pytest.mark.django_db
+def test_comments_order(client, news):
+    """Проверка, что комментарии отсортированы от старых к новым."""
+    now = timezone.now()
+    authors = []
+    for i in range(5):
+        author = User.objects.create(username=f'user{i}')
+        authors.append(author)
+    for i in range(5):
+        Comment.objects.create(
+            news=news,
+            author=authors[i],
+            text=f'Комментарий {i}',
+            created=now - timedelta(minutes=5 - i)
+        )
+    response = client.get(reverse('news:detail', kwargs={'pk': news.pk}))
+    comments = response.context['news'].comment_set.all()
+    created_times = [comment.created for comment in comments]
+    assert created_times == sorted(created_times)
