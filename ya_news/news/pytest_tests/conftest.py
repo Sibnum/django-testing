@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.test import Client
 from news.models import Comment, News
 
 User = get_user_model()
@@ -28,3 +29,11 @@ def comment(news, author):
         author=author,
         text='Текст тестового комментария',
     )
+
+
+@pytest.fixture
+def author_client(author):
+    """Создаёт клиент для тестового авторизованного пользователя."""
+    client = Client()
+    client.force_login(author)
+    return client

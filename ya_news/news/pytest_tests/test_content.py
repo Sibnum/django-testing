@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
+
+from news.forms import CommentForm
 from news.models import News, Comment
 from datetime import timedelta
 
@@ -58,3 +60,20 @@ def test_comments_order(client, news):
     comments = response.context['news'].comment_set.all()
     created_times = [comment.created for comment in comments]
     assert created_times == sorted(created_times)
+
+
+@pytest.mark.django_db
+def test_anon_user_cant_see_comment_form(client, news):
+    """Анонимному пользователю недоступна форма для отправки комментария."""
+    response = client.get(reverse('news:detail', kwargs={'pk': news.pk}))
+    assert 'form' not in response.context
+
+
+@pytest.mark.django_db
+def test_auth_user_can_see_comment_form(author_client, news):
+    """Авторизованному пользователю доступна форма для отправки комментария."""
+    response = (
+        author_client.get(reverse('news:detail', kwargs={'pk': news.pk}))
+    )
+    assert 'form' in response.context
+    assert isinstance(response.context['form'], CommentForm)
