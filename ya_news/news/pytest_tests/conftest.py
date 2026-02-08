@@ -1,6 +1,8 @@
 import pytest
-from news.models import News
+from django.contrib.auth import get_user_model
+from news.models import Comment, News
 
+User = get_user_model()
 
 @pytest.fixture
 def news():
@@ -8,4 +10,18 @@ def news():
     return News.objects.create(
         title='Тестовая новость',
         text='Текст тестовой новости',
+    )
+
+@pytest.fixture
+def author():
+    """Создаёт тестового пользователя-автора."""
+    return User.objects.create(username='testuser')
+
+@pytest.fixture
+def comment(news, author):
+    """Создаёт тестовый комментарий."""
+    return Comment.objects.create(
+        news=news,
+        author=author,
+        text='Текст тестового комментария',
     )
