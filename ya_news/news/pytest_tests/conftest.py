@@ -4,6 +4,7 @@ from news.models import Comment, News
 
 User = get_user_model()
 
+
 @pytest.fixture
 def news():
     """Создаёт тестовую новость."""
@@ -12,10 +13,12 @@ def news():
         text='Текст тестовой новости',
     )
 
+
 @pytest.fixture
 def author():
     """Создаёт тестового пользователя-автора."""
     return User.objects.create(username='testuser')
+
 
 @pytest.fixture
 def comment(news, author):

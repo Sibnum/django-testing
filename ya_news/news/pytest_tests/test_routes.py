@@ -6,11 +6,11 @@ from django.urls import reverse
 
 User = get_user_model()
 
+
 @pytest.mark.parametrize(
     'name',
     ('news:home', 'users:login', 'users:signup'),
 )
-
 @pytest.mark.django_db
 def test_pages_availability_for_anon_user(client, name):
     """Cтраницы входа,
@@ -20,6 +20,7 @@ def test_pages_availability_for_anon_user(client, name):
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
 
+
 @pytest.mark.django_db
 def test_logout_page_availability_for_anon_user(client):
     """Страница выхода доступна анонимному пользователю."""
@@ -27,12 +28,14 @@ def test_logout_page_availability_for_anon_user(client):
     response = client.post(url)
     assert response.status_code == HTTPStatus.OK
 
+
 @pytest.mark.django_db
 def test_new_detail_availability_for_anon_user(client, news):
     """Страница отдельной новости доступна анонимному пользователю."""
     url = reverse('news:detail', kwargs={'pk': news.pk})
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
+
 
 @pytest.mark.django_db
 def test_comment_edit_availability_for_author(client, news, comment):
@@ -43,6 +46,7 @@ def test_comment_edit_availability_for_author(client, news, comment):
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
 
+
 @pytest.mark.django_db
 def test_comment_delete_availability_for_author(client, news, comment):
     """Страница удаления комментария доступна только его автору."""
@@ -51,6 +55,7 @@ def test_comment_delete_availability_for_author(client, news, comment):
     url = reverse('news:delete', kwargs={'pk': comment.pk})
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
+
 
 @pytest.mark.django_db
 def test_comment_edit_redirects_anon_user(client, comment):
@@ -62,6 +67,7 @@ def test_comment_edit_redirects_anon_user(client, comment):
     assert response.status_code == HTTPStatus.FOUND
     assert response.url.startswith(reverse('users:login'))
 
+
 @pytest.mark.django_db
 def test_comment_delete_redirects_anon_user(client, comment):
     """Анонимный пользователь перенаправляется на страницу авторизации
@@ -71,6 +77,7 @@ def test_comment_delete_redirects_anon_user(client, comment):
     response = client.post(url)
     assert response.status_code == HTTPStatus.FOUND
     assert response.url.startswith(reverse('users:login'))
+
 
 @pytest.mark.django_db
 def test_comment_edit_availability_for_other_user(
@@ -82,6 +89,7 @@ def test_comment_edit_availability_for_other_user(
     url = reverse('news:edit', kwargs={'pk': comment.pk})
     response = client.get(url)
     assert response.status_code == HTTPStatus.NOT_FOUND
+
 
 @pytest.mark.django_db
 def test_comment_delete_availability_for_other_user(
