@@ -108,3 +108,19 @@ class TestLogic(TestCase):
         expected_slug = 'novaya-zametka-bez-slaga'
         self.assertEqual(note.slug, expected_slug)
         self.assertTrue(note.slug)
+
+    def test_author_can_edit_own_note(self):
+        """Автор может редактировать свою заметку."""
+        note = self.note_first_author
+        url = reverse('notes:edit', args=(note.slug,))
+        new_data = {
+            'title': 'Обновлённая заметка',
+            'text': 'Обновлённый текст заметки',
+            'slug': note.slug
+        }
+        response = self.first_author_client.post(url, data=new_data)
+        self.assertRedirects(response, reverse('notes:success'))
+
+        note.refresh_from_db()
+        self.assertEqual(note.title, 'Обновлённая заметка')
+        self.assertEqual(note.text, 'Обновлённый текст заметки')
