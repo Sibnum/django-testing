@@ -71,3 +71,25 @@ def test_comment_delete_redirects_anon_user(client, comment):
     response = client.post(url)
     assert response.status_code == HTTPStatus.FOUND
     assert response.url.startswith(reverse('users:login'))
+
+@pytest.mark.django_db
+def test_comment_edit_availability_for_other_user(
+    client, news, comment, author
+):
+    """Страница редактирования комментария недоступна другому пользователю."""
+    other_user = User.objects.create(username='other_user')
+    client.force_login(other_user)
+    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    response = client.get(url)
+    assert response.status_code == HTTPStatus.NOT_FOUND
+
+@pytest.mark.django_db
+def test_comment_delete_availability_for_other_user(
+    client, news, comment, author
+):
+    """Страница удаления комметария недоступна другому пользователю."""
+    other_user = User.objects.create(username='other_user')
+    client.force_login(other_user)
+    url = reverse('news:delete', kwargs={'pk': comment.pk})
+    response = client.get(url)
+    assert response.status_code == HTTPStatus.NOT_FOUND
