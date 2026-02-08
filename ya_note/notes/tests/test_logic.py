@@ -89,3 +89,22 @@ class TestLogic(TestCase):
             (['same-slug - такой slug уже существует, '
              'придумайте уникальное значение!'])
         )
+
+    def test_auto_generate_slug(self):
+        """Автоматическая генерация slug, если не указан."""
+        note_data = {
+            'title': 'Новая заметка без слага',
+            'text': 'Текст новой заметки без слага',
+        }
+        response = self.first_author_client.post(
+            reverse('notes:add'), data=note_data
+        )
+        self.assertRedirects(response, reverse('notes:success'))
+        self.assertEqual(
+            Note.objects.filter(title='Новая заметка без слага').count(), 1
+        )
+
+        note = Note.objects.get(title='Новая заметка без слага')
+        expected_slug = 'novaya-zametka-bez-slaga'
+        self.assertEqual(note.slug, expected_slug)
+        self.assertTrue(note.slug)
