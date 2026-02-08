@@ -1,12 +1,12 @@
+from datetime import timedelta
+
 import pytest
-from django.contrib.auth import get_user_model
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
-
 from news.forms import CommentForm
-from news.models import News, Comment
-from datetime import timedelta
+from news.models import Comment, News
 
 User = get_user_model()
 
