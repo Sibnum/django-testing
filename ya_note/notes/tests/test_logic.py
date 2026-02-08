@@ -44,7 +44,7 @@ class TestLogic(TestCase):
         note_data = {
             'title': 'Новая заметка',
             'text': 'Текст новой заметки',
-            'slug': 'new-note'
+            'slug': 'new-note',
         }
         response = self.anonymous_client.post(self.url, data=note_data)
         login_url = reverse('users:login')
@@ -66,7 +66,7 @@ class TestLogic(TestCase):
         note_data_1 = {
             'title': 'Первая заметка',
             'text': 'Текст первой заметки',
-            'slug': 'same-slug'
+            'slug': 'same-slug',
         }
         response = self.first_author_client.post(
             reverse('notes:add'), data=note_data_1
@@ -76,7 +76,7 @@ class TestLogic(TestCase):
         note_data_2 = {
             'title': 'Вторая заметка',
             'text': 'Текст второй заметки',
-            'slug': 'same-slug'
+            'slug': 'same-slug',
         }
         response = self.second_author_client.post(
             reverse('notes:add'), data=note_data_2
@@ -116,7 +116,7 @@ class TestLogic(TestCase):
         new_data = {
             'title': 'Обновлённая заметка',
             'text': 'Обновлённый текст заметки',
-            'slug': note.slug
+            'slug': note.slug,
         }
         response = self.first_author_client.post(url, data=new_data)
         self.assertRedirects(response, reverse('notes:success'))
@@ -124,3 +124,33 @@ class TestLogic(TestCase):
         note.refresh_from_db()
         self.assertEqual(note.title, 'Обновлённая заметка')
         self.assertEqual(note.text, 'Обновлённый текст заметки')
+
+    def test_user_cannot_edit_other_users_note(self):
+        """Пользователь не может редактировать чужие заметки."""
+        note = self.note_first_author
+        url = reverse('notes:edit', args=(note.slug,))
+        new_data = {
+            'title': 'Взломанная заметка',
+            'text': 'Взломанный текст',
+            'slug': note.slug,
+        }
+        response = self.second_author_client.post(url, data=new_data)
+        self.assertEqual(response.status_code, 404)
+
+        note.refresh_from_db()
+        self.assertNotEqual(note.title, 'Взломанная заметка')
+        self.assertNotEqual(note.text, 'Взломанный текст')
+
+    def test_author_can_delete_own_note(self):
+        """Автор может удалить свою заметку."""
+        note = self.note_first_author
+        url = reverse('notes:delete', args=(note.slug,))
+        response = self.first_author_client.post(url)
+        self.assertRedirects(response, reverse('notes:success'))
+
+    def test_user_cannot_delete_other_users_note(self):
+        """Пользователь не может удалить чужие заметки."""
+        note = self.note_first_author
+        url = reverse('notes:delete', args=(note.slug,))
+        response = self.second_author_client.post(url)
+        self.assertEqual(response.status_code, 404)
