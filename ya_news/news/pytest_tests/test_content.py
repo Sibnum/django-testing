@@ -10,6 +10,7 @@ from datetime import timedelta
 
 User = get_user_model()
 
+
 @pytest.mark.django_db
 def test_news_count_on_home_page(client):
     """Отображение не более 10 новостей на главной странице."""
