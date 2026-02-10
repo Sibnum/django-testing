@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
+from django.urls import reverse
 from news.models import Comment, News
 
 User = get_user_model()
@@ -10,6 +11,12 @@ User = get_user_model()
 def enable_db_access(db):
     """Включает доступ к БД для всех тестов."""
     pass
+
+
+@pytest.fixture
+def home_url():
+    """Домашняя страница."""
+    return reverse('news:home')
 
 
 @pytest.fixture

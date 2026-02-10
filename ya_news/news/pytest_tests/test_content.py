@@ -11,7 +11,7 @@ from news.models import Comment, News
 User = get_user_model()
 
 
-def test_news_count_on_home_page(client):
+def test_news_count_on_home_page(client, home_url):
     """Отображение не более 10 новостей на главной странице."""
     news_list = [
         News(
@@ -22,13 +22,13 @@ def test_news_count_on_home_page(client):
         for new_number in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1)
     ]
     News.objects.bulk_create(news_list)
-    response = client.get(reverse('news:home'))
+    response = client.get(home_url)
     news_count = len(response.context['object_list'])
     expected_count = settings.NEWS_COUNT_ON_HOME_PAGE
     assert news_count == expected_count
 
 
-def test_news_ordering_on_home_page(client):
+def test_news_ordering_on_home_page(client, home_url):
     """Проверка, что новости отсортированы по дате от новых к старым."""
     today = timezone.now().date()
     news_list = [
@@ -40,7 +40,7 @@ def test_news_ordering_on_home_page(client):
         for new_number in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1)
     ]
     News.objects.bulk_create(news_list)
-    response = client.get(reverse('news:home'))
+    response = client.get(home_url)
     news_list = response.context['object_list']
     dates = [news.date for news in news_list]
     assert dates == sorted(dates, reverse=True)
