@@ -6,7 +6,7 @@ from news.models import Comment, News
 User = get_user_model()
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(

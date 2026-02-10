@@ -10,8 +10,9 @@ from news.models import Comment, News
 
 User = get_user_model()
 
+pytestmark = pytest.mark.django_db
 
-@pytest.mark.django_db
+
 def test_news_count_on_home_page(client):
     """Отображение не более 10 новостей на главной странице."""
     for i in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1):
@@ -26,7 +27,6 @@ def test_news_count_on_home_page(client):
     assert news_count == expected_count
 
 
-@pytest.mark.django_db
 def test_news_ordering_on_home_page(client):
     """Проверка, что новости отсортированы по дате от новых к старым."""
     today = timezone.now().date()
@@ -42,7 +42,6 @@ def test_news_ordering_on_home_page(client):
     assert dates == sorted(dates, reverse=True)
 
 
-@pytest.mark.django_db
 def test_comments_order(client, news):
     """Проверка, что комментарии отсортированы от старых к новым."""
     now = timezone.now()
@@ -63,14 +62,12 @@ def test_comments_order(client, news):
     assert created_times == sorted(created_times)
 
 
-@pytest.mark.django_db
 def test_anon_user_cant_see_comment_form(client, news):
     """Анонимному пользователю недоступна форма для отправки комментария."""
     response = client.get(reverse('news:detail', kwargs={'pk': news.pk}))
     assert 'form' not in response.context
 
 
-@pytest.mark.django_db
 def test_auth_user_can_see_comment_form(author_client, news):
     """Авторизованному пользователю доступна форма для отправки комментария."""
     response = (
