@@ -20,6 +20,12 @@ def home_url():
 
 
 @pytest.fixture
+def detail_url(news):
+    """Страница отдельной новости."""
+    return reverse('news:detail', kwargs={'pk': news.pk})
+
+
+@pytest.fixture
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(

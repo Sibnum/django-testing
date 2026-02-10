@@ -46,7 +46,7 @@ def test_news_ordering_on_home_page(client, home_url):
     assert dates == sorted(dates, reverse=True)
 
 
-def test_comments_order(client, news):
+def test_comments_order(client, news, detail_url):
     """Проверка, что комментарии отсортированы от старых к новым."""
     now = timezone.now()
     authors = []
@@ -63,22 +63,22 @@ def test_comments_order(client, news):
         for number in range(5)
     ]
     Comment.objects.bulk_create(comments)
-    response = client.get(reverse('news:detail', kwargs={'pk': news.pk}))
+    response = client.get(detail_url)
     comments = response.context['news'].comment_set.all()
     created_times = [comment.created for comment in comments]
     assert created_times == sorted(created_times)
 
 
-def test_anon_user_cant_see_comment_form(client, news):
+def test_anon_user_cant_see_comment_form(client, news, detail_url):
     """Анонимному пользователю недоступна форма для отправки комментария."""
-    response = client.get(reverse('news:detail', kwargs={'pk': news.pk}))
+    response = client.get(detail_url)
     assert 'form' not in response.context
 
 
-def test_auth_user_can_see_comment_form(author_client, news):
+def test_auth_user_can_see_comment_form(author_client, news, detail_url):
     """Авторизованному пользователю доступна форма для отправки комментария."""
     response = (
-        author_client.get(reverse('news:detail', kwargs={'pk': news.pk}))
+        author_client.get(detail_url)
     )
     assert 'form' in response.context
     assert isinstance(response.context['form'], CommentForm)
