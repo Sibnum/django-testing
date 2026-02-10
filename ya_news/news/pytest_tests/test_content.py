@@ -13,12 +13,15 @@ User = get_user_model()
 
 def test_news_count_on_home_page(client):
     """Отображение не более 10 новостей на главной странице."""
-    for new_number in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1):
-        News.objects.create(
+    news_list = [
+        News(
             title=f'Новость {new_number + 1}',
             text=f'Текст новости {new_number + 1}',
             date=timezone.now().date(),
         )
+        for new_number in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1)
+    ]
+    News.objects.bulk_create(news_list)
     response = client.get(reverse('news:home'))
     news_count = len(response.context['object_list'])
     expected_count = settings.NEWS_COUNT_ON_HOME_PAGE
@@ -28,12 +31,15 @@ def test_news_count_on_home_page(client):
 def test_news_ordering_on_home_page(client):
     """Проверка, что новости отсортированы по дате от новых к старым."""
     today = timezone.now().date()
-    for new_number in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1):
-        News.objects.create(
+    news_list = [
+        News(
             title=f'Новость {new_number + 1}',
             text=f'Текст новости {new_number + 1}',
             date=today - timedelta(days=new_number),
         )
+        for new_number in range(settings.NEWS_COUNT_ON_HOME_PAGE + 1)
+    ]
+    News.objects.bulk_create(news_list)
     response = client.get(reverse('news:home'))
     news_list = response.context['object_list']
     dates = [news.date for news in news_list]
@@ -47,13 +53,16 @@ def test_comments_order(client, news):
     for number in range(5):
         author = User.objects.create(username=f'user{number}')
         authors.append(author)
-    for number in range(5):
-        Comment.objects.create(
+    comments = [
+        Comment(
             news=news,
             author=authors[number],
             text=f'Комментарий {number}',
             created=now - timedelta(minutes=5 - number)
         )
+        for number in range(5)
+    ]
+    Comment.objects.bulk_create(comments)
     response = client.get(reverse('news:detail', kwargs={'pk': news.pk}))
     comments = response.context['news'].comment_set.all()
     created_times = [comment.created for comment in comments]
