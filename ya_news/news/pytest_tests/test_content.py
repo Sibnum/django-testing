@@ -23,7 +23,8 @@ def test_news_count_on_home_page(client, home_url):
     ]
     News.objects.bulk_create(news_list)
     response = client.get(home_url)
-    news_count = len(response.context['object_list'])
+    assert 'object_list' in response.context
+    news_count = response.context['object_list'].count()
     expected_count = settings.NEWS_COUNT_ON_HOME_PAGE
     assert news_count == expected_count
 
