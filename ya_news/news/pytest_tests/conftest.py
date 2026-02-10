@@ -7,6 +7,12 @@ User = get_user_model()
 
 
 @pytest.fixture(autouse=True)
+def enable_db_access(db):
+    """Включает доступ к БД для всех тестов."""
+    pass
+
+
+@pytest.fixture
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(
