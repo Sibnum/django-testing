@@ -74,3 +74,14 @@ def author_client(author):
     client = Client()
     client.force_login(author)
     return client
+
+
+@pytest.fixture
+def assert_comment_unchanged():
+    """Проверяет неизменность комментария."""
+    def _check(before_comment, after_comment):
+        assert before_comment.news == after_comment.news
+        assert before_comment.author == after_comment.author
+        assert before_comment.text == after_comment.text
+        assert before_comment.created == after_comment.created
+    return _check

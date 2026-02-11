@@ -87,8 +87,11 @@ def test_author_can_delete_own_comment(author_client, delete_url):
     assert Comment.objects.count() == 0
 
 
-def test_user_cant_edit_comment_of_another_user(client, comment, edit_url):
+def test_user_cant_edit_comment_of_another_user(
+        client, comment, edit_url, assert_comment_unchanged
+):
     """Пользователь не может редактировать чужой комментарий."""
+    original_comment = Comment.objects.get(pk=comment.pk)
     another_user = User.objects.create(username='another_user')
     client.force_login(another_user)
     new_text = 'Обновлённый текст комментария'
@@ -97,13 +100,20 @@ def test_user_cant_edit_comment_of_another_user(client, comment, edit_url):
     assert response.status_code == HTTPStatus.NOT_FOUND
     update_comment = Comment.objects.get(pk=comment.pk)
     assert update_comment.text != new_text
+    assert_comment_unchanged(original_comment, update_comment)
 
 
-def test_user_cant_delete_comment_of_another_user(client, delete_url):
+def test_user_cant_delete_comment_of_another_user(
+        client, delete_url, comment, assert_comment_unchanged
+):
     """Пользователь не может удалить чужой комментарий."""
+    original_comment = Comment.objects.get(pk=comment.pk)
     another_user = User.objects.create(username='another_user')
     client.force_login(another_user)
     url = delete_url
     response = client.post(url)
     assert response.status_code == HTTPStatus.NOT_FOUND
     assert Comment.objects.count() == 1
+
+    unchanged_comment = Comment.objects.get(pk=comment.pk)
+    assert_comment_unchanged(original_comment, unchanged_comment)
