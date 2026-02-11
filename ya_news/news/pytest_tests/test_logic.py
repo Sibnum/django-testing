@@ -11,10 +11,11 @@ def test_anon_user_cant_create_comment(client, detail_url, login_url):
     """Анонимный пользователь не сожет создать комментарий."""
     comment_data = {'text': 'Текст комментария'}
     url = detail_url
+    start_count = Comment.objects.count()
     response = client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.FOUND
     assert response.url.startswith(login_url)
-    assert Comment.objects.count() == 0
+    assert Comment.objects.count() == start_count
 
 
 def test_auth_user_can_create_comment(author_client, news, author, detail_url):
