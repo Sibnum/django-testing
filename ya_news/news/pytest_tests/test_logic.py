@@ -1,7 +1,6 @@
 from http import HTTPStatus
 
 from django.contrib.auth import get_user_model
-from django.urls import reverse
 from news.models import Comment
 
 User = get_user_model()
@@ -45,7 +44,7 @@ def test_comment_with_bad_word_by_auth_user(author_client, detail_url):
     comment_data = {'text': 'Текст комментария с редиска'}
     url = detail_url
     response = author_client.post(url, data=comment_data)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert Comment.objects.count() == 0
     assert 'form' in response.context
     assert response.context['form'].errors
@@ -54,13 +53,16 @@ def test_comment_with_bad_word_by_auth_user(author_client, detail_url):
 def test_comment_edit_with_bad_word_by_author(
         author_client, comment, edit_url
 ):
-    """Автор не может отредактировать комментарий,
-    добавив запрещенное слово.
+    """Редактирование комментария запрещённым словом.
+
+    Автор не может отредактировать комментарий, добавив запрещенное слово.
     """
     comment_data = {'text': 'Текст комментария с редиска'}
     url = edit_url
+    start_count = Comment.objects.count()
     response = author_client.post(url, data=comment_data)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
+    assert Comment.objects.count() == start_count
     comment.refresh_from_db()
     assert comment.text != comment_data['text']
     assert 'form' in response.context
