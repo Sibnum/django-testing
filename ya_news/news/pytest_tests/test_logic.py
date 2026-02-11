@@ -37,7 +37,9 @@ def test_auth_user_can_create_comment(author_client, news, author, detail_url):
 
 
 def test_comment_with_bad_word_by_auth_user(author_client, detail_url):
-    """Авторизованный пользователь не может создать комментарий
+    """Проверка запрещённых слов.
+
+    Авторизованный пользователь не может создать комментарий
     с запрещенным словом.
     """
     comment_data = {'text': 'Текст комментария с редиска'}
