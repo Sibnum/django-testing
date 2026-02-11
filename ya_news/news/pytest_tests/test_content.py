@@ -50,10 +50,10 @@ def test_news_ordering_on_home_page(client, home_url):
 def test_comments_order(client, news, detail_url):
     """Проверка, что комментарии отсортированы от старых к новым."""
     now = timezone.now()
-    authors = []
-    for number in range(5):
-        author = User.objects.create(username=f'user{number}')
-        authors.append(author)
+    authors = [
+        User.objects.create(username=f'user{number}')
+        for number in range(5)
+    ]
     comments = [
         Comment(
             news=news,
