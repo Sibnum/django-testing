@@ -7,7 +7,7 @@ from news.models import Comment
 User = get_user_model()
 
 
-def test_anon_user_cant_create_comment(client, news, detail_url):
+def test_anon_user_cant_create_comment(client, detail_url):
     """Анонимный пользователь не сожет создать комментарий."""
     comment_data = {'text': 'Текст комментария'}
     url = detail_url
@@ -30,7 +30,7 @@ def test_auth_user_can_create_comment(author_client, news, author, detail_url):
     assert comment.author == author
 
 
-def test_comment_with_bad_word_by_auth_user(author_client, news, detail_url):
+def test_comment_with_bad_word_by_auth_user(author_client, detail_url):
     """Авторизованный пользователь не может создать комментарий
     с запрещенным словом.
     """
@@ -44,7 +44,7 @@ def test_comment_with_bad_word_by_auth_user(author_client, news, detail_url):
 
 
 def test_comment_edit_with_bad_word_by_author(
-        author_client, comment, author, edit_url
+        author_client, comment, edit_url
 ):
     """Автор не может отредактировать комментарий,
     добавив запрещенное слово.
@@ -59,7 +59,7 @@ def test_comment_edit_with_bad_word_by_author(
     assert response.context['form'].errors
 
 
-def test_author_can_edit_own_comment(author_client, comment, author, edit_url):
+def test_author_can_edit_own_comment(author_client, comment, edit_url):
     """Автор может отредактировать свой комментарий."""
     new_text = 'Обновлённый текст комментария'
     url = edit_url
@@ -69,31 +69,31 @@ def test_author_can_edit_own_comment(author_client, comment, author, edit_url):
     assert comment.text == new_text
 
 
-def test_author_can_delete_own_comment(author_client, comment, author):
+def test_author_can_delete_own_comment(author_client, delete_url):
     """Автор может удалить свой комментарий."""
-    url = reverse('news:delete', kwargs={'pk': comment.pk})
+    url = delete_url
     response = author_client.post(url)
     assert response.status_code == HTTPStatus.FOUND
     assert Comment.objects.count() == 0
 
 
-def test_user_cant_edit_comment_of_another_user(client, comment, news):
+def test_user_cant_edit_comment_of_another_user(client, comment, edit_url):
     """Пользователь не может редактировать чужой комментарий."""
     another_user = User.objects.create(username='another_user')
     client.force_login(another_user)
     new_text = 'Обновлённый текст комментария'
-    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    url = edit_url
     response = client.post(url, {'text': new_text})
     assert response.status_code == HTTPStatus.NOT_FOUND
     comment.refresh_from_db()
     assert comment.text != new_text
 
 
-def test_user_cant_delete_comment_of_another_user(client, comment, news):
+def test_user_cant_delete_comment_of_another_user(client, delete_url):
     """Пользователь не может удалить чужой комментарий."""
     another_user = User.objects.create(username='another_user')
     client.force_login(another_user)
-    url = reverse('news:delete', kwargs={'pk': comment.pk})
+    url = delete_url
     response = client.post(url)
     assert response.status_code == HTTPStatus.NOT_FOUND
     assert Comment.objects.count() == 1

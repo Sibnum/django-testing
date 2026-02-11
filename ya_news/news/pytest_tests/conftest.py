@@ -32,6 +32,12 @@ def edit_url(comment):
 
 
 @pytest.fixture
+def delete_url(comment):
+    """Страница удаления новости."""
+    return reverse('news:delete', kwargs={'pk': comment.pk})
+
+
+@pytest.fixture
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(
