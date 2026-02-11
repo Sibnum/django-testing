@@ -44,6 +44,18 @@ def login_url():
 
 
 @pytest.fixture
+def logout_url():
+    """Страница выхода пользователя."""
+    return reverse('users:logout')
+
+
+@pytest.fixture
+def signup_url():
+    """Страница регистрации пользователя."""
+    return reverse('users:signup')
+
+
+@pytest.fixture
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(
@@ -85,3 +97,17 @@ def assert_comment_unchanged():
         assert before_comment.text == after_comment.text
         assert before_comment.created == after_comment.created
     return _check
+
+
+@pytest.fixture
+def other_user():
+    """Другой пользователь."""
+    return User.objects.create(username='other_user')
+
+
+@pytest.fixture
+def other_client(other_user):
+    """Клиент для другого пользователя."""
+    client = Client()
+    client.force_login(other_user)
+    return client

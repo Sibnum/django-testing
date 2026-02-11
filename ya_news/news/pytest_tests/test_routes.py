@@ -4,100 +4,97 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from news.models import News, Comment
+
 User = get_user_model()
 
 
 @pytest.mark.parametrize(
-    'name',
-    ('news:home', 'users:login', 'users:signup'),
+    'url_fixture',
+    ('home_url', 'login_url', 'signup_url'),
 )
-@pytest.mark.django_db
-def test_pages_availability_for_anon_user(client, name):
-    """Cтраницы входа,
-    регистрации и домашняя доступны анонимному пользователю.
+def test_pages_availability_for_anon_user(client, url_fixture, request):
+    """Доступность страниц анонимному пользователю.
+
+    Cтраницы входа, регистрации и домашняя доступны анонимному пользователю.
     """
-    url = reverse(name)
+    url = request.getfixturevalue(url_fixture)
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
 
 
-@pytest.mark.django_db
-def test_logout_page_availability_for_anon_user(client):
+def test_logout_page_availability_for_anon_user(client, logout_url):
     """Страница выхода доступна анонимному пользователю."""
-    url = reverse('users:logout')
+    news_count_before = News.objects.count()
+    comment_count_before = Comment.objects.count()
+    user_count_before = User.objects.count()
+    url = logout_url
     response = client.post(url)
+
+    assert News.objects.count() == news_count_before
+    assert Comment.objects.count() == comment_count_before
+    assert User.objects.count() == user_count_before
     assert response.status_code == HTTPStatus.OK
 
 
-@pytest.mark.django_db
-def test_new_detail_availability_for_anon_user(client, news):
+def test_new_detail_availability_for_anon_user(client, detail_url):
     """Страница отдельной новости доступна анонимному пользователю."""
-    url = reverse('news:detail', kwargs={'pk': news.pk})
+    url = detail_url
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
 
 
-@pytest.mark.django_db
-def test_comment_edit_availability_for_author(client, news, comment):
+def test_comment_edit_availability_for_author(client, edit_url, comment):
     """Страница редактирования комментария доступна только его автору."""
     user = comment.author
     client.force_login(user)
-    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    url = edit_url
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
 
 
-@pytest.mark.django_db
-def test_comment_delete_availability_for_author(client, news, comment):
+def test_comment_delete_availability_for_author(client, delete_url, comment):
     """Страница удаления комментария доступна только его автору."""
     user = comment.author
     client.force_login(user)
-    url = reverse('news:delete', kwargs={'pk': comment.pk})
+    url = delete_url
     response = client.get(url)
     assert response.status_code == HTTPStatus.OK
 
 
-@pytest.mark.django_db
-def test_comment_edit_redirects_anon_user(client, comment):
+def test_comment_edit_redirects_anon_user(client, edit_url, login_url):
     """Анонимный пользователь перенаправляется на страницу авторизации
     при попытке редактирования комментария.
     """
-    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    url = edit_url
     response = client.get(url)
     assert response.status_code == HTTPStatus.FOUND
-    assert response.url.startswith(reverse('users:login'))
+    assert response.url.startswith(login_url)
 
 
-@pytest.mark.django_db
-def test_comment_delete_redirects_anon_user(client, comment):
+def test_comment_delete_redirects_anon_user(client, delete_url, login_url):
     """Анонимный пользователь перенаправляется на страницу авторизации
     при попытке удаления комментария.
     """
-    url = reverse('news:delete', kwargs={'pk': comment.pk})
+    url = delete_url
     response = client.post(url)
     assert response.status_code == HTTPStatus.FOUND
-    assert response.url.startswith(reverse('users:login'))
+    assert response.url.startswith(login_url)
 
 
-@pytest.mark.django_db
-def test_comment_edit_availability_for_other_user(
-    client, news, comment, author
-):
+def test_comment_edit_availability_for_other_user(client, edit_url):
     """Страница редактирования комментария недоступна другому пользователю."""
     other_user = User.objects.create(username='other_user')
     client.force_login(other_user)
-    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    url = edit_url
     response = client.get(url)
     assert response.status_code == HTTPStatus.NOT_FOUND
 
 
-@pytest.mark.django_db
-def test_comment_delete_availability_for_other_user(
-    client, news, comment, author
-):
+def test_comment_delete_availability_for_other_user(client, delete_url):
     """Страница удаления комметария недоступна другому пользователю."""
     other_user = User.objects.create(username='other_user')
     client.force_login(other_user)
-    url = reverse('news:delete', kwargs={'pk': comment.pk})
+    url = delete_url
     response = client.get(url)
     assert response.status_code == HTTPStatus.NOT_FOUND
