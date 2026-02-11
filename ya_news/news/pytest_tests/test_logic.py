@@ -20,12 +20,17 @@ def test_anon_user_cant_create_comment(client, detail_url, login_url):
 
 def test_auth_user_can_create_comment(author_client, news, author, detail_url):
     """Авторизованный пользователь может создать комментарий."""
+    old_comment_pks = set(Comment.objects.values_list('pk', flat=True))
     comment_data = {'text': 'Текст комментария'}
     url = detail_url
     response = author_client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.FOUND
-    assert Comment.objects.count() == 1
-    comment = Comment.objects.get()
+
+    new_comment_pks = set(Comment.objects.values_list('pk', flat=True))
+    created_pks = new_comment_pks - old_comment_pks
+    assert len(created_pks) == 1
+
+    comment = Comment.objects.exclude(pk__in=old_comment_pks).get()
     assert comment.text == comment_data['text']
     assert comment.news == news
     assert comment.author == author
