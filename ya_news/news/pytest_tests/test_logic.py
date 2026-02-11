@@ -59,10 +59,10 @@ def test_comment_edit_with_bad_word_by_author(
     assert response.context['form'].errors
 
 
-def test_author_can_edit_own_comment(author_client, comment, author):
+def test_author_can_edit_own_comment(author_client, comment, author, edit_url):
     """Автор может отредактировать свой комментарий."""
     new_text = 'Обновлённый текст комментария'
-    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    url = edit_url
     response = author_client.post(url, {'text': new_text})
     assert response.status_code == HTTPStatus.FOUND
     comment.refresh_from_db()
