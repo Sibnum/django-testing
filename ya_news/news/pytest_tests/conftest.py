@@ -38,6 +38,12 @@ def delete_url(comment):
 
 
 @pytest.fixture
+def login_url():
+    """Страница входа пользователя."""
+    return reverse('users:login')
+
+
+@pytest.fixture
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(

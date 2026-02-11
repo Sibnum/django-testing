@@ -7,13 +7,13 @@ from news.models import Comment
 User = get_user_model()
 
 
-def test_anon_user_cant_create_comment(client, detail_url):
+def test_anon_user_cant_create_comment(client, detail_url, login_url):
     """Анонимный пользователь не сожет создать комментарий."""
     comment_data = {'text': 'Текст комментария'}
     url = detail_url
     response = client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.FOUND
-    assert response.url.startswith(reverse('users:login'))
+    assert response.url.startswith(login_url)
     assert Comment.objects.count() == 0
 
 
