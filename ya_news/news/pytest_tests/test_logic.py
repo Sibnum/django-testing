@@ -63,8 +63,8 @@ def test_comment_edit_with_bad_word_by_author(
     response = author_client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.OK
     assert Comment.objects.count() == start_count
-    comment.refresh_from_db()
-    assert comment.text != comment_data['text']
+    update_comment = Comment.objects.get(pk=comment.pk)
+    assert update_comment.text != comment_data['text']
     assert 'form' in response.context
     assert response.context['form'].errors
 
@@ -75,8 +75,8 @@ def test_author_can_edit_own_comment(author_client, comment, edit_url):
     url = edit_url
     response = author_client.post(url, {'text': new_text})
     assert response.status_code == HTTPStatus.FOUND
-    comment.refresh_from_db()
-    assert comment.text == new_text
+    update_comment = Comment.objects.get(pk=comment.pk)
+    assert update_comment.text == new_text
 
 
 def test_author_can_delete_own_comment(author_client, delete_url):
@@ -95,8 +95,8 @@ def test_user_cant_edit_comment_of_another_user(client, comment, edit_url):
     url = edit_url
     response = client.post(url, {'text': new_text})
     assert response.status_code == HTTPStatus.NOT_FOUND
-    comment.refresh_from_db()
-    assert comment.text != new_text
+    update_comment = Comment.objects.get(pk=comment.pk)
+    assert update_comment.text != new_text
 
 
 def test_user_cant_delete_comment_of_another_user(client, delete_url):
