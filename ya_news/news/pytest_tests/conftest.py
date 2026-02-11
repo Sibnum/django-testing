@@ -26,6 +26,12 @@ def detail_url(news):
 
 
 @pytest.fixture
+def edit_url(comment):
+    """Страница изменения новости."""
+    return reverse('news:edit', kwargs={'pk': comment.pk})
+
+
+@pytest.fixture
 def news():
     """Создаёт тестовую новость."""
     return News.objects.create(

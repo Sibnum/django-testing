@@ -1,6 +1,5 @@
 from http import HTTPStatus
 
-import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from news.models import Comment
@@ -8,22 +7,20 @@ from news.models import Comment
 User = get_user_model()
 
 
-@pytest.mark.django_db
-def test_anon_user_cant_create_comment(client, news):
+def test_anon_user_cant_create_comment(client, news, detail_url):
     """Анонимный пользователь не сожет создать комментарий."""
     comment_data = {'text': 'Текст комментария'}
-    url = reverse('news:detail', kwargs={'pk': news.pk})
+    url = detail_url
     response = client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.FOUND
     assert response.url.startswith(reverse('users:login'))
     assert Comment.objects.count() == 0
 
 
-@pytest.mark.django_db
-def test_auth_user_can_create_comment(author_client, news, author):
+def test_auth_user_can_create_comment(author_client, news, author, detail_url):
     """Авторизованный пользователь может создать комментарий."""
     comment_data = {'text': 'Текст комментария'}
-    url = reverse('news:detail', kwargs={'pk': news.pk})
+    url = detail_url
     response = author_client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.FOUND
     assert Comment.objects.count() == 1
@@ -33,13 +30,12 @@ def test_auth_user_can_create_comment(author_client, news, author):
     assert comment.author == author
 
 
-@pytest.mark.django_db
-def test_comment_with_bad_word_by_auth_user(author_client, news):
+def test_comment_with_bad_word_by_auth_user(author_client, news, detail_url):
     """Авторизованный пользователь не может создать комментарий
     с запрещенным словом.
     """
     comment_data = {'text': 'Текст комментария с редиска'}
-    url = reverse('news:detail', kwargs={'pk': news.pk})
+    url = detail_url
     response = author_client.post(url, data=comment_data)
     assert response.status_code == 200
     assert Comment.objects.count() == 0
@@ -47,13 +43,14 @@ def test_comment_with_bad_word_by_auth_user(author_client, news):
     assert response.context['form'].errors
 
 
-@pytest.mark.django_db
-def test_comment_edit_with_bad_word_by_author(author_client, comment, author):
+def test_comment_edit_with_bad_word_by_author(
+        author_client, comment, author, edit_url
+):
     """Автор не может отредактировать комментарий,
     добавив запрещенное слово.
     """
     comment_data = {'text': 'Текст комментария с редиска'}
-    url = reverse('news:edit', kwargs={'pk': comment.pk})
+    url = edit_url
     response = author_client.post(url, data=comment_data)
     assert response.status_code == 200
     comment.refresh_from_db()
@@ -62,7 +59,6 @@ def test_comment_edit_with_bad_word_by_author(author_client, comment, author):
     assert response.context['form'].errors
 
 
-@pytest.mark.django_db
 def test_author_can_edit_own_comment(author_client, comment, author):
     """Автор может отредактировать свой комментарий."""
     new_text = 'Обновлённый текст комментария'
@@ -73,7 +69,6 @@ def test_author_can_edit_own_comment(author_client, comment, author):
     assert comment.text == new_text
 
 
-@pytest.mark.django_db
 def test_author_can_delete_own_comment(author_client, comment, author):
     """Автор может удалить свой комментарий."""
     url = reverse('news:delete', kwargs={'pk': comment.pk})
@@ -82,7 +77,6 @@ def test_author_can_delete_own_comment(author_client, comment, author):
     assert Comment.objects.count() == 0
 
 
-@pytest.mark.django_db
 def test_user_cant_edit_comment_of_another_user(client, comment, news):
     """Пользователь не может редактировать чужой комментарий."""
     another_user = User.objects.create(username='another_user')
@@ -95,7 +89,6 @@ def test_user_cant_edit_comment_of_another_user(client, comment, news):
     assert comment.text != new_text
 
 
-@pytest.mark.django_db
 def test_user_cant_delete_comment_of_another_user(client, comment, news):
     """Пользователь не может удалить чужой комментарий."""
     another_user = User.objects.create(username='another_user')
