@@ -89,6 +89,12 @@ def author_client(author):
 
 
 @pytest.fixture
+def anon_client():
+    """Создаёт клиент для тестового анонимного пользователя."""
+    return Client()
+
+
+@pytest.fixture
 def assert_comment_unchanged():
     """Проверяет неизменность комментария."""
     def _check(before_comment, after_comment):

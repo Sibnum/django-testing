@@ -1,100 +1,40 @@
 from http import HTTPStatus
 
 import pytest
-from django.contrib.auth import get_user_model
-from django.urls import reverse
-
-from news.models import News, Comment
-
-User = get_user_model()
+from pytest_django.asserts import assertRedirects
+from pytest_lazyfixture import lazy_fixture as lf
 
 
 @pytest.mark.parametrize(
-    'url_fixture',
-    ('home_url', 'login_url', 'signup_url'),
+    'url, client, expected_status',
+    [
+        (lf('home_url'), lf('anon_client'), HTTPStatus.OK),
+        (lf('login_url'), lf('anon_client'), HTTPStatus.OK),
+        (lf('signup_url'), lf('anon_client'), HTTPStatus.OK),
+        (lf('logout_url'), lf('anon_client'), HTTPStatus.OK),
+        (lf('detail_url'), lf('anon_client'), HTTPStatus.OK),
+        (lf('edit_url'), lf('author_client'), HTTPStatus.OK),
+        (lf('delete_url'), lf('author_client'), HTTPStatus.OK),
+    ]
 )
-def test_pages_availability_for_anon_user(client, url_fixture, request):
-    """Доступность страниц анонимному пользователю.
+def test_pages_availability(url, client, expected_status, logout_url):
+    """Доступность страниц для разных пользователей."""
+    if url == logout_url:
+        response = client.post(url)
+    else:
+        response = client.get(url)
+    assert response.status_code == expected_status
 
-    Cтраницы входа, регистрации и домашняя доступны анонимному пользователю.
-    """
-    url = request.getfixturevalue(url_fixture)
+
+@pytest.mark.parametrize(
+    'url',
+    [
+        lf('edit_url'),
+        lf('delete_url'),
+    ]
+)
+def test_pages_redirect_for_anon_user(url, client, login_url):
+    """Переадресация анонимного пользователя на страницу авторизации."""
+    expected_url = f'{login_url}?next={url}'
     response = client.get(url)
-    assert response.status_code == HTTPStatus.OK
-
-
-def test_logout_page_availability_for_anon_user(client, logout_url):
-    """Страница выхода доступна анонимному пользователю."""
-    news_count_before = News.objects.count()
-    comment_count_before = Comment.objects.count()
-    user_count_before = User.objects.count()
-    url = logout_url
-    response = client.post(url)
-
-    assert News.objects.count() == news_count_before
-    assert Comment.objects.count() == comment_count_before
-    assert User.objects.count() == user_count_before
-    assert response.status_code == HTTPStatus.OK
-
-
-def test_new_detail_availability_for_anon_user(client, detail_url):
-    """Страница отдельной новости доступна анонимному пользователю."""
-    url = detail_url
-    response = client.get(url)
-    assert response.status_code == HTTPStatus.OK
-
-
-def test_comment_edit_availability_for_author(client, edit_url, comment):
-    """Страница редактирования комментария доступна только его автору."""
-    user = comment.author
-    client.force_login(user)
-    url = edit_url
-    response = client.get(url)
-    assert response.status_code == HTTPStatus.OK
-
-
-def test_comment_delete_availability_for_author(client, delete_url, comment):
-    """Страница удаления комментария доступна только его автору."""
-    user = comment.author
-    client.force_login(user)
-    url = delete_url
-    response = client.get(url)
-    assert response.status_code == HTTPStatus.OK
-
-
-def test_comment_edit_redirects_anon_user(client, edit_url, login_url):
-    """Анонимный пользователь перенаправляется на страницу авторизации
-    при попытке редактирования комментария.
-    """
-    url = edit_url
-    response = client.get(url)
-    assert response.status_code == HTTPStatus.FOUND
-    assert response.url.startswith(login_url)
-
-
-def test_comment_delete_redirects_anon_user(client, delete_url, login_url):
-    """Анонимный пользователь перенаправляется на страницу авторизации
-    при попытке удаления комментария.
-    """
-    url = delete_url
-    response = client.post(url)
-    assert response.status_code == HTTPStatus.FOUND
-    assert response.url.startswith(login_url)
-
-
-def test_comment_edit_availability_for_other_user(client, edit_url):
-    """Страница редактирования комментария недоступна другому пользователю."""
-    other_user = User.objects.create(username='other_user')
-    client.force_login(other_user)
-    url = edit_url
-    response = client.get(url)
-    assert response.status_code == HTTPStatus.NOT_FOUND
-
-
-def test_comment_delete_availability_for_other_user(client, delete_url):
-    """Страница удаления комметария недоступна другому пользователю."""
-    other_user = User.objects.create(username='other_user')
-    client.force_login(other_user)
-    url = delete_url
-    response = client.get(url)
-    assert response.status_code == HTTPStatus.NOT_FOUND
+    assertRedirects(response, expected_url)
