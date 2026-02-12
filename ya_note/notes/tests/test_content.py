@@ -1,8 +1,7 @@
 from notes.forms import NoteForm
 
-from .auth import (
-    BaseTestCase, NOTES_ADD_URL, NOTES_LIST_URL, get_note_edit_url
-)
+from .auth import (NOTES_ADD_URL, NOTES_LIST_URL, BaseTestCase,
+                   get_note_edit_url)
 
 
 class TestContent(BaseTestCase):

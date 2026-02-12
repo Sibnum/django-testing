@@ -1,10 +1,9 @@
 from http import HTTPStatus
+
 from notes.models import Note
 
-from .auth import (
-    BaseTestCase, NOTES_ADD_URL, NOTES_SUCCESS_URL, USERS_LOGIN_URL,
-    get_note_edit_url, get_note_delete_url
-)
+from .auth import (NOTES_ADD_URL, NOTES_SUCCESS_URL, USERS_LOGIN_URL,
+                   BaseTestCase, get_note_delete_url, get_note_edit_url)
 
 
 class TestLogic(BaseTestCase):

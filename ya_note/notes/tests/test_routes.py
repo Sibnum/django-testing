@@ -2,16 +2,10 @@ from http import HTTPStatus
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from .auth import (
-    BaseTestCase,
-    NOTES_HOME_URL,
-    NOTES_LIST_URL,
-    NOTES_SUCCESS_URL,
-    NOTES_ADD_URL,
-    USERS_LOGIN_URL,
-    USERS_SIGNUP_URL,
-    USERS_LOGOUT_URL,
-)
+
+from .auth import (NOTES_ADD_URL, NOTES_HOME_URL, NOTES_LIST_URL,
+                   NOTES_SUCCESS_URL, USERS_LOGIN_URL, USERS_LOGOUT_URL,
+                   USERS_SIGNUP_URL, BaseTestCase)
 
 User = get_user_model()
 
