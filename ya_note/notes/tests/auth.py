@@ -47,4 +47,8 @@ class BaseTestCase:
 
     def setUp(self):
         """Общая инициализация для всех тестов."""
-        self.first_author
+        self.first_author_client = Client()
+        self.first_author_client.force_login(self.first_author)
+        self.second_author_client = Client()
+        self.second_author_client.force_login(self.second_author)
+        self.anonymous_client = Client()
