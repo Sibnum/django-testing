@@ -14,7 +14,14 @@ class TestContent(BaseTestCase):
         """Наличие заметки в словаре context."""
         response = self.first_author_client.get(LIST_URL)
         object_list = response.context['object_list']
-        self.assertIn(self.note_first_author, object_list)
+        note_from_context = object_list.get(id=self.note_first_author.id)
+        self.assertEqual(note_from_context.title, self.note_first_author.title)
+        self.assertEqual(note_from_context.text, self.note_first_author.text)
+        self.assertEqual(note_from_context.slug, self.note_first_author.slug)
+        self.assertEqual(
+            note_from_context.author, self.note_first_author.author
+        )
+        self.assertNotIn(self.note_second_author, object_list)
 
     def test_notes_isolation(self):
         """Изоляция заметок разных авторов."""
