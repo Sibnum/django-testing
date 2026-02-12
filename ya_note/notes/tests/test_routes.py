@@ -2,7 +2,16 @@ from http import HTTPStatus
 
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from .auth import BaseTestCase
+from .auth import (
+    BaseTestCase,
+    NOTES_HOME_URL,
+    NOTES_LIST_URL,
+    NOTES_SUCCESS_URL,
+    NOTES_ADD_URL,
+    USERS_LOGIN_URL,
+    USERS_SIGNUP_URL,
+    USERS_LOGOUT_URL,
+)
 
 User = get_user_model()
 
@@ -12,20 +21,19 @@ class TestRoutes(BaseTestCase):
 
     def test_home_page_for_anonymous_user(self):
         """Доступность домашней страницы для анонимного пользователя."""
-        url = reverse('notes:home')
+        url = NOTES_HOME_URL
         response = self.anonymous_client.get(url)
         self.assertEqual(response.status_code, HTTPStatus.OK)
 
     def test_pages_for_auth_user(self):
         """Доступность страниц для пользователя."""
         urls = (
-            ('notes:list'),
-            ('notes:success'),
-            ('notes:add'),
+            NOTES_LIST_URL,
+            NOTES_SUCCESS_URL,
+            NOTES_ADD_URL,
         )
-        for name in urls:
-            with self.subTest(name=name):
-                url = reverse(name)
+        for url in urls:
+            with self.subTest(url=url):
                 response = self.first_author_client.get(url)
                 self.assertEqual(response.status_code, HTTPStatus.OK)
 
@@ -45,15 +53,14 @@ class TestRoutes(BaseTestCase):
 
     def test_redirects_for_anonymous_user(self):
         """Переадресация анонимного пользователя на страницу логина."""
-        login_url = reverse('users:login')
+        login_url = USERS_LOGIN_URL
         pages_without_slug = (
-            'notes:list',
-            'notes:add',
-            'notes:success',
+            NOTES_LIST_URL,
+            NOTES_ADD_URL,
+            NOTES_SUCCESS_URL,
         )
-        for name in pages_without_slug:
-            with self.subTest(name=name):
-                url = reverse(name)
+        for url in pages_without_slug:
+            with self.subTest(url=url):
                 redirect_url = f'{login_url}?next={url}'
                 response = self.anonymous_client.get(url)
                 self.assertRedirects(response, redirect_url)
@@ -72,12 +79,11 @@ class TestRoutes(BaseTestCase):
     def test_pages_for_all_users(self):
         """Доступность страниц регистрации, входа и выхода для всех."""
         urls = (
-            ('users:signup'),
-            ('users:login'),
-            ('users:logout'),
+            USERS_SIGNUP_URL,
+            USERS_LOGIN_URL,
+            USERS_LOGOUT_URL,
         )
-        for name in urls:
-            with self.subTest(name=name):
-                url = reverse(name)
+        for url in urls:
+            with self.subTest(url=url):
                 response = self.anonymous_client.post(url)
                 self.assertEqual(response.status_code, HTTPStatus.OK)
