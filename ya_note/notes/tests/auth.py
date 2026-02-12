@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import Client
+from django.test import Client, TestCase
 from django.urls import reverse_lazy
 from notes.models import Note
 
@@ -26,7 +26,7 @@ def get_delete_url(slug):
     return reverse_lazy('notes:delete', args=(slug,))
 
 
-class BaseTestCase:
+class BaseTestCase(TestCase):
     """Базовый класс для тестов с общими настройками."""
 
     @classmethod

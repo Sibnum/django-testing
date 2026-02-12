@@ -1,7 +1,4 @@
 from http import HTTPStatus
-from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
-from django.urls import reverse
 from notes.models import Note
 
 from .auth import (
@@ -24,13 +21,13 @@ class TestLogic(BaseTestCase):
         }
         self.assertEqual(Note.objects.filter(slug='new-note').count(), 0)
         notes_count_before = Note.objects.count()
-        response = self.anonymous_client.post(self.url, data=note_data)
+        response = self.anonymous_client.post(ADD_URL, data=note_data)
         login_url = LOGIN_URL
-        self.assertRedirects(response, f'{login_url}?next={self.url}')
+        self.assertRedirects(response, f'{login_url}?next={ADD_URL}')
         self.assertEqual(Note.objects.count(), notes_count_before)
         self.assertEqual(Note.objects.filter(slug='new-note').count(), 0)
 
-        response = self.first_author_client.post(self.url, data=note_data)
+        response = self.first_author_client.post(ADD_URL, data=note_data)
         success_url = SUCCESS_URL
         self.assertRedirects(response, success_url)
 
@@ -52,7 +49,7 @@ class TestLogic(BaseTestCase):
         }
         Note.objects.create(**note_data_1)
         self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
-        
+
         note_data_2 = {
             'title': 'Вторая заметка',
             'text': 'Текст второй заметки',
@@ -61,14 +58,14 @@ class TestLogic(BaseTestCase):
         response = self.second_author_client.post(
             ADD_URL, data=note_data_2
         )
-        self.assertRedirects(response, ADD_URL)
+        self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
         form = response.context['form']
         self.assertIn('slug', form.errors)
         self.assertEqual(
             form.errors['slug'],
             (('same-slug - такой slug уже существует, '
-             'придумайте уникальное значение!'),)
+              'придумайте уникальное значение!'),)
         )
 
     def test_auto_generate_slug(self):

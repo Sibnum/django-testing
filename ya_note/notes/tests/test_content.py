@@ -1,10 +1,6 @@
-from django.contrib.auth import get_user_model
-from django.urls import reverse
 from notes.forms import NoteForm
 
-from .auth import BaseTestCase, ADD_URL, LIST_URL, SUCCESS_URL, get_edit_url
-
-User = get_user_model()
+from .auth import BaseTestCase, ADD_URL, LIST_URL, get_edit_url
 
 
 class TestContent(BaseTestCase):
@@ -14,7 +10,9 @@ class TestContent(BaseTestCase):
         """Наличие заметки в словаре context."""
         response = self.first_author_client.get(LIST_URL)
         object_list = response.context['object_list']
-        note_from_context = object_list.get(id=self.note_first_author.id)
+        note_from_context = object_list.filter(
+            id=self.note_first_author.id
+        ).first()
         self.assertEqual(note_from_context.title, self.note_first_author.title)
         self.assertEqual(note_from_context.text, self.note_first_author.text)
         self.assertEqual(note_from_context.slug, self.note_first_author.slug)
