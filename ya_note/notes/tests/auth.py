@@ -11,6 +11,21 @@ SUCCESS_URL = reverse_lazy('notes:success')
 LOGIN_URL = reverse_lazy('users:login')
 
 
+def get_detail_url(slug):
+    """Возвращает страницу отдельной записки."""
+    return reverse_lazy('notes:detail', args=(slug,))
+
+
+def get_edit_url(slug):
+    """Возвращает страницу редактирования отдельной записки."""
+    return reverse_lazy('notes:edit', args=(slug,))
+
+
+def get_delete_url(slug):
+    """Возвращает страницу удаления отдельной записки."""
+    return reverse_lazy('notes:delete', args=(slug,))
+
+
 class BaseTestCase:
     """Базовый класс для тестов с общими настройками."""
 

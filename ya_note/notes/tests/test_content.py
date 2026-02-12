@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from notes.forms import NoteForm
 
-from .auth import BaseTestCase, LIST_URL
+from .auth import BaseTestCase, ADD_URL, LIST_URL, SUCCESS_URL, get_edit_url
 
 User = get_user_model()
 
@@ -38,8 +38,8 @@ class TestContent(BaseTestCase):
     def test_add_and_edit_pages_has_form(self):
         """Наличие формы в страницах добавления и редактирования заметки."""
         urls = (
-            reverse('notes:add'),
-            reverse('notes:edit', args=(self.note_first_author.slug,))
+            ADD_URL,
+            get_edit_url(self.note_first_author.slug)
         )
         for url in urls:
             response = self.first_author_client.get(url)
