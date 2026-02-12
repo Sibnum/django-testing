@@ -4,21 +4,19 @@ from django.urls import reverse
 from notes.forms import NoteForm
 from notes.models import Note
 
+from .auth import LIST_URL
+
 User = get_user_model()
 
 
 class TestContent(TestCase):
     """Тестирование контента."""
 
-    LIST_URL = reverse('notes:list')
-
     @classmethod
     def setUpTestData(cls):
         """Создаёт авторов и заметки для всех тестов."""
-        # создание авторов
         cls.first_author = User.objects.create(username='first_author')
         cls.second_author = User.objects.create(username='second_author')
-        # создание заметок
         cls.note_first_author = Note.objects.create(
             title='Заметка первого автора',
             text='Текст заметки первого автора',
@@ -39,26 +37,20 @@ class TestContent(TestCase):
 
     def test_note_in_object_list(self):
         """Наличие заметки в словаре context."""
-        # загрузка страницы с заметками
-        response = self.first_author_client.get(self.LIST_URL)
-        # список объектов из словаря контекста
+        response = self.first_author_client.get(LIST_URL)
         object_list = response.context['object_list']
         self.assertIn(self.note_first_author, object_list)
 
     def test_notes_isolation(self):
         """Изоляция заметок разных авторов."""
-        # для первого автора
-        response = self.first_author_client.get(self.LIST_URL)
+        response = self.first_author_client.get(LIST_URL)
         object_list = response.context['object_list']
         self.assertIn(self.note_first_author, object_list)
-        # заметка второго автора не входит в список
         self.assertNotIn(self.note_second_author, object_list)
 
-        # для второго автора
-        response = self.second_author_client.get(self.LIST_URL)
+        response = self.second_author_client.get(LIST_URL)
         object_list = response.context['object_list']
         self.assertIn(self.note_second_author, object_list)
-        # заметка первого автора не входит в список
         self.assertNotIn(self.note_first_author, object_list)
 
     def test_add_and_edit_pages_has_form(self):
