@@ -2,7 +2,8 @@ from http import HTTPStatus
 from notes.models import Note
 
 from .auth import (
-    BaseTestCase, LOGIN_URL, SUCCESS_URL, ADD_URL, get_edit_url, get_delete_url
+    BaseTestCase, NOTES_ADD_URL, NOTES_SUCCESS_URL, USERS_LOGIN_URL,
+    get_note_edit_url, get_note_delete_url
 )
 
 
@@ -21,14 +22,14 @@ class TestLogic(BaseTestCase):
         }
         self.assertEqual(Note.objects.filter(slug='new-note').count(), 0)
         notes_count_before = Note.objects.count()
-        response = self.anonymous_client.post(ADD_URL, data=note_data)
-        login_url = LOGIN_URL
-        self.assertRedirects(response, f'{login_url}?next={ADD_URL}')
+        response = self.anonymous_client.post(NOTES_ADD_URL, data=note_data)
+        login_url = USERS_LOGIN_URL
+        self.assertRedirects(response, f'{login_url}?next={NOTES_ADD_URL}')
         self.assertEqual(Note.objects.count(), notes_count_before)
         self.assertEqual(Note.objects.filter(slug='new-note').count(), 0)
 
-        response = self.first_author_client.post(ADD_URL, data=note_data)
-        success_url = SUCCESS_URL
+        response = self.first_author_client.post(NOTES_ADD_URL, data=note_data)
+        success_url = NOTES_SUCCESS_URL
         self.assertRedirects(response, success_url)
 
         self.assertEqual(Note.objects.count(), notes_count_before + 1)
@@ -56,16 +57,16 @@ class TestLogic(BaseTestCase):
             'slug': 'same-slug',
         }
         response = self.second_author_client.post(
-            ADD_URL, data=note_data_2
+            NOTES_ADD_URL, data=note_data_2
         )
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
         form = response.context['form']
         self.assertIn('slug', form.errors)
         self.assertEqual(
-            form.errors['slug'],
-            (('same-slug - такой slug уже существует, '
-              'придумайте уникальное значение!'),)
+            tuple(form.errors['slug']),
+            ('same-slug - такой slug уже существует, '
+             'придумайте уникальное значение!',)
         )
 
     def test_auto_generate_slug(self):
@@ -75,9 +76,9 @@ class TestLogic(BaseTestCase):
             'text': 'Текст новой заметки без слага',
         }
         response = self.first_author_client.post(
-            ADD_URL, data=note_data
+            NOTES_ADD_URL, data=note_data
         )
-        self.assertRedirects(response, SUCCESS_URL)
+        self.assertRedirects(response, NOTES_SUCCESS_URL)
         self.assertEqual(
             Note.objects.filter(title='Новая заметка без слага').count(), 1
         )
@@ -91,14 +92,14 @@ class TestLogic(BaseTestCase):
         """Автор может редактировать свою заметку."""
         note = self.note_first_author
         note_pk = note.pk
-        url = get_edit_url(note.slug)
+        url = get_note_edit_url(note.slug)
         new_data = {
             'title': 'Обновлённая заметка',
             'text': 'Обновлённый текст заметки',
             'slug': note.slug,
         }
         response = self.first_author_client.post(url, data=new_data)
-        self.assertRedirects(response, SUCCESS_URL)
+        self.assertRedirects(response, NOTES_SUCCESS_URL)
         updated_note = Note.objects.get(pk=note_pk)
         self.assertEqual(updated_note.title, new_data['title'])
         self.assertEqual(updated_note.text, new_data['text'])
@@ -106,7 +107,7 @@ class TestLogic(BaseTestCase):
     def test_user_cannot_edit_other_users_note(self):
         """Пользователь не может редактировать чужие заметки."""
         note = self.note_first_author
-        url = get_edit_url(note.slug)
+        url = get_note_edit_url(note.slug)
         new_data = {
             'title': 'Взломанная заметка',
             'text': 'Взломанный текст',
@@ -122,13 +123,13 @@ class TestLogic(BaseTestCase):
     def test_author_can_delete_own_note(self):
         """Автор может удалить свою заметку."""
         note = self.note_first_author
-        url = get_delete_url(note.slug)
+        url = get_note_delete_url(note.slug)
         response = self.first_author_client.post(url)
-        self.assertRedirects(response, SUCCESS_URL)
+        self.assertRedirects(response, NOTES_SUCCESS_URL)
 
     def test_user_cannot_delete_other_users_note(self):
         """Пользователь не может удалить чужие заметки."""
         note = self.note_first_author
-        url = get_delete_url(note.slug)
+        url = get_note_delete_url(note.slug)
         response = self.second_author_client.post(url)
         self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)

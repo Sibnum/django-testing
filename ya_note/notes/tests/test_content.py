@@ -1,6 +1,8 @@
 from notes.forms import NoteForm
 
-from .auth import BaseTestCase, ADD_URL, LIST_URL, get_edit_url
+from .auth import (
+    BaseTestCase, NOTES_ADD_URL, NOTES_LIST_URL, get_note_edit_url
+)
 
 
 class TestContent(BaseTestCase):
@@ -8,7 +10,7 @@ class TestContent(BaseTestCase):
 
     def test_note_in_object_list(self):
         """Наличие заметки в словаре context."""
-        response = self.first_author_client.get(LIST_URL)
+        response = self.first_author_client.get(NOTES_LIST_URL)
         object_list = response.context['object_list']
         note_from_context = object_list.filter(
             id=self.note_first_author.id
@@ -23,12 +25,12 @@ class TestContent(BaseTestCase):
 
     def test_notes_isolation(self):
         """Изоляция заметок разных авторов."""
-        response = self.first_author_client.get(LIST_URL)
+        response = self.first_author_client.get(NOTES_LIST_URL)
         object_list = response.context['object_list']
         self.assertIn(self.note_first_author, object_list)
         self.assertNotIn(self.note_second_author, object_list)
 
-        response = self.second_author_client.get(LIST_URL)
+        response = self.second_author_client.get(NOTES_LIST_URL)
         object_list = response.context['object_list']
         self.assertIn(self.note_second_author, object_list)
         self.assertNotIn(self.note_first_author, object_list)
@@ -36,8 +38,8 @@ class TestContent(BaseTestCase):
     def test_add_and_edit_pages_has_form(self):
         """Наличие формы в страницах добавления и редактирования заметки."""
         urls = (
-            ADD_URL,
-            get_edit_url(self.note_first_author.slug)
+            NOTES_ADD_URL,
+            get_note_edit_url(self.note_first_author.slug)
         )
         for url in urls:
             response = self.first_author_client.get(url)

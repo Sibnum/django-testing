@@ -5,24 +5,30 @@ from notes.models import Note
 
 User = get_user_model()
 
-LIST_URL = reverse_lazy('notes:list')
-ADD_URL = reverse_lazy('notes:add')
-SUCCESS_URL = reverse_lazy('notes:success')
-LOGIN_URL = reverse_lazy('users:login')
+# URL-пути для заметок
+NOTES_HOME_URL = reverse_lazy('notes:home')
+NOTES_LIST_URL = reverse_lazy('notes:list')
+NOTES_ADD_URL = reverse_lazy('notes:add')
+NOTES_SUCCESS_URL = reverse_lazy('notes:success')
+
+# URL-пути для пользователей
+USERS_SIGNUP_URL = reverse_lazy('users:signup')
+USERS_LOGIN_URL = reverse_lazy('users:login')
+USERS_LOGOUT_URL = reverse_lazy('users:logout')
 
 
-def get_detail_url(slug):
-    """Возвращает страницу отдельной записки."""
+def get_note_detail_url(slug):
+    """Возвращает URL для просмотра деталей заметки."""
     return reverse_lazy('notes:detail', args=(slug,))
 
 
-def get_edit_url(slug):
-    """Возвращает страницу редактирования отдельной записки."""
+def get_note_edit_url(slug):
+    """Возвращает URL для редактирования заметки."""
     return reverse_lazy('notes:edit', args=(slug,))
 
 
-def get_delete_url(slug):
-    """Возвращает страницу удаления отдельной записки."""
+def get_note_delete_url(slug):
+    """Возвращает URL для удаления заметки."""
     return reverse_lazy('notes:delete', args=(slug,))
 
 
