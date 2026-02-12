@@ -3,7 +3,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from notes.models import Note
 
-from .auth import BaseTestCase
+from .auth import BaseTestCase, LOGIN_URL, SUCCESS_URL, ADD_URL
 
 
 class TestLogic(BaseTestCase):
@@ -19,15 +19,16 @@ class TestLogic(BaseTestCase):
             'text': 'Текст новой заметки',
             'slug': 'new-note',
         }
+        self.assertEqual(Note.objects.filter(slug='new-note').count(), 0)
         notes_count_before = Note.objects.count()
         response = self.anonymous_client.post(self.url, data=note_data)
-        login_url = reverse('users:login')
+        login_url = LOGIN_URL
         self.assertRedirects(response, f'{login_url}?next={self.url}')
         self.assertEqual(Note.objects.count(), notes_count_before)
         self.assertEqual(Note.objects.filter(slug='new-note').count(), 0)
 
         response = self.first_author_client.post(self.url, data=note_data)
-        success_url = reverse('notes:success')
+        success_url = SUCCESS_URL
         self.assertRedirects(response, success_url)
 
         self.assertEqual(Note.objects.count(), notes_count_before + 1)
@@ -35,8 +36,8 @@ class TestLogic(BaseTestCase):
 
         note = Note.objects.get(slug='new-note')
         self.assertEqual(note.author, self.first_author)
-        self.assertEqual(note.title, 'Новая заметка')
-        self.assertEqual(note.text, 'Текст новой заметки')
+        self.assertEqual(note.title, note_data['title'])
+        self.assertEqual(note.text, note_data['text'])
 
     def test_cannot_create_notes_with_same_slug(self):
         """Невозможность создания двух заметок с одинаковым slug."""
@@ -44,19 +45,18 @@ class TestLogic(BaseTestCase):
             'title': 'Первая заметка',
             'text': 'Текст первой заметки',
             'slug': 'same-slug',
+            'author': self.first_author,
         }
-        response = self.first_author_client.post(
-            reverse('notes:add'), data=note_data_1
-        )
+        Note.objects.create(**note_data_1)
         self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
-
+        
         note_data_2 = {
             'title': 'Вторая заметка',
             'text': 'Текст второй заметки',
             'slug': 'same-slug',
         }
         response = self.second_author_client.post(
-            reverse('notes:add'), data=note_data_2
+            ADD_URL, data=note_data_2
         )
         self.assertEqual(Note.objects.filter(slug='same-slug').count(), 1)
         form = response.context['form']
