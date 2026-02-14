@@ -7,7 +7,7 @@ from pytest_lazyfixture import lazy_fixture as lf
 
 @pytest.mark.parametrize(
     'url, client, expected_status',
-    [
+    (
         (lf('home_url'), lf('anon_client'), HTTPStatus.OK),
         (lf('login_url'), lf('anon_client'), HTTPStatus.OK),
         (lf('signup_url'), lf('anon_client'), HTTPStatus.OK),
@@ -15,7 +15,7 @@ from pytest_lazyfixture import lazy_fixture as lf
         (lf('detail_url'), lf('anon_client'), HTTPStatus.OK),
         (lf('edit_url'), lf('author_client'), HTTPStatus.OK),
         (lf('delete_url'), lf('author_client'), HTTPStatus.OK),
-    ]
+    )
 )
 def test_pages_availability(url, client, expected_status, logout_url):
     """Доступность страниц для разных пользователей."""

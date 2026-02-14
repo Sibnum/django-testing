@@ -1,6 +1,9 @@
 from http import HTTPStatus
 
+import pytest
 from pytest_django.asserts import assertRedirects
+from pytest_lazyfixture import lazy_fixture as lf
+
 from django.contrib.auth import get_user_model
 from news.models import Comment
 
@@ -73,22 +76,27 @@ def test_comment_edit_with_bad_word_by_author(
     assert response.context['form'].errors
 
 
-def test_author_can_edit_own_comment(author_client, comment, edit_url):
-    """Автор может отредактировать свой комментарий."""
-    new_text = 'Обновлённый текст комментария'
-    url = edit_url
-    response = author_client.post(url, {'text': new_text})
-    assert response.status_code == HTTPStatus.FOUND
-    update_comment = Comment.objects.get(pk=comment.pk)
-    assert update_comment.text == new_text
-
-
-def test_author_can_delete_own_comment(author_client, delete_url):
-    """Автор может удалить свой комментарий."""
-    url = delete_url
-    response = author_client.post(url)
-    assert response.status_code == HTTPStatus.FOUND
-    assert Comment.objects.count() == 0
+@pytest.mark.parametrize(
+    'url, expected_status',
+    (
+        (lf('edit_url'), HTTPStatus.FOUND),
+        (lf('delete_url'), HTTPStatus.FOUND),
+    )
+)
+def test_author_can_edit_and_delete_own_comment(
+    url, expected_status, author_client, comment, edit_url
+):
+    """Автор может отредактировать или удалить свой комментарий."""
+    if url == edit_url:
+        new_text = 'Обновлённый текст комментария'
+        response = author_client.post(url, {'text': new_text})
+        assert response.status_code == expected_status
+        update_comment = Comment.objects.get(pk=comment.pk)
+        assert update_comment.text == new_text
+    else:
+        response = author_client.post(url)
+        assert response.status_code == expected_status
+        assert Comment.objects.count() == 0
 
 
 def test_user_cant_edit_comment_of_another_user(
