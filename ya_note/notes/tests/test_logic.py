@@ -106,6 +106,9 @@ class TestLogic(BaseTestCase):
     def test_user_cannot_edit_other_users_note(self):
         """Пользователь не может редактировать чужие заметки."""
         note = self.note_first_author
+        original_title = note.title
+        original_text = note.text
+        original_slug = note.slug
         url = get_note_edit_url(note.slug)
         new_data = {
             'title': 'Взломанная заметка',
@@ -114,10 +117,9 @@ class TestLogic(BaseTestCase):
         }
         response = self.second_author_client.post(url, data=new_data)
         self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
-
-        note.refresh_from_db()
-        self.assertNotEqual(note.title, new_data['title'])
-        self.assertNotEqual(note.text, new_data['text'])
+        self.assertEqual(note.title, original_title)
+        self.assertEqual(note.text, original_text)
+        self.assertEqual(note.slug, original_slug)
 
     def test_author_can_delete_own_note(self):
         """Автор может удалить свою заметку."""
