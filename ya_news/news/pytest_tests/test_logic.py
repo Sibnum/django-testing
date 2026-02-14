@@ -1,5 +1,6 @@
 from http import HTTPStatus
 
+from pytest_django.asserts import assertRedirects
 from django.contrib.auth import get_user_model
 from news.models import Comment
 
@@ -7,11 +8,13 @@ User = get_user_model()
 
 
 def test_anon_user_cant_create_comment(client, detail_url, login_url):
-    """Анонимный пользователь не сожет создать комментарий."""
+    """Анонимный пользователь не может создать комментарий."""
     comment_data = {'text': 'Текст комментария'}
     url = detail_url
     start_count = Comment.objects.count()
     response = client.post(url, data=comment_data)
+    expected_url = f'{login_url}?next={url}'
+    assertRedirects(response, expected_url)
     assert response.status_code == HTTPStatus.FOUND
     assert response.url.startswith(login_url)
     assert Comment.objects.count() == start_count
