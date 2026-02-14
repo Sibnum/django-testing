@@ -46,9 +46,10 @@ def test_comment_with_bad_word_by_auth_user(author_client, detail_url):
     """
     comment_data = {'text': 'Текст комментария с редиска'}
     url = detail_url
+    start_count = Comment.objects.count()
     response = author_client.post(url, data=comment_data)
     assert response.status_code == HTTPStatus.OK
-    assert Comment.objects.count() == 0
+    assert Comment.objects.count() == start_count
     assert 'form' in response.context
     assert response.context['form'].errors
 
