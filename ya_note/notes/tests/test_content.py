@@ -11,6 +11,8 @@ class TestContent(BaseTestCase):
         """Наличие заметки в словаре context."""
         response = self.first_author_client.get(NOTES_LIST_URL)
         object_list = response.context['object_list']
+        self.assertIn(self.note_first_author, object_list)
+        self.assertNotIn(self.note_second_author, object_list)
         note_from_context = object_list.filter(
             id=self.note_first_author.id
         ).first()
