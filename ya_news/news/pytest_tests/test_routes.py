@@ -28,10 +28,10 @@ def test_pages_availability(url, client, expected_status, logout_url):
 
 @pytest.mark.parametrize(
     'url',
-    [
+    (
         lf('edit_url'),
         lf('delete_url'),
-    ]
+    )
 )
 def test_pages_redirect_for_anon_user(url, client, login_url):
     """Переадресация анонимного пользователя на страницу авторизации."""
