@@ -1,10 +1,9 @@
 from http import HTTPStatus
 
-from django.urls import reverse
-
 from .auth import (NOTES_ADD_URL, NOTES_HOME_URL, NOTES_LIST_URL,
                    NOTES_SUCCESS_URL, USERS_LOGIN_URL, USERS_LOGOUT_URL,
-                   USERS_SIGNUP_URL, BaseTestCase)
+                   USERS_SIGNUP_URL, BaseTestCase, get_note_delete_url, 
+                   get_note_edit_url, get_note_detail_url)
 
 
 class TestRoutes(BaseTestCase):
@@ -34,11 +33,16 @@ class TestRoutes(BaseTestCase):
             (self.first_author, HTTPStatus.OK),
             (self.second_author, HTTPStatus.NOT_FOUND),
         )
+        url_functions = {
+            'notes:detail': get_note_detail_url,
+            'notes:edit': get_note_edit_url,
+            'notes:delete': get_note_delete_url
+        }
         for user, status in users_statuses:
             self.first_author_client.force_login(user)
             for name in ('notes:detail', 'notes:delete', 'notes:edit'):
                 with self.subTest(user=user, name=name):
-                    url = reverse(name, args=(self.note_first_author.slug,))
+                    url = url_functions[name](self.note_first_author.slug,)
                     response = self.first_author_client.get(url)
                     self.assertEqual(response.status_code, status)
 
@@ -55,6 +59,11 @@ class TestRoutes(BaseTestCase):
                 redirect_url = f'{login_url}?next={url}'
                 response = self.anonymous_client.get(url)
                 self.assertRedirects(response, redirect_url)
+        url_functions = {
+            'notes:detail': get_note_detail_url,
+            'notes:edit': get_note_edit_url,
+            'notes:delete': get_note_delete_url
+        }
         pages_with_slug = (
             'notes:detail',
             'notes:edit',
@@ -62,7 +71,7 @@ class TestRoutes(BaseTestCase):
         )
         for name in pages_with_slug:
             with self.subTest(name=name):
-                url = reverse(name, args=(self.note_first_author.slug,))
+                url = url_functions[name](self.note_first_author.slug,)
                 redirect_url = f'{login_url}?next={url}'
                 response = self.anonymous_client.get(url)
                 self.assertRedirects(response, redirect_url)
