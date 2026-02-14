@@ -7,10 +7,17 @@ from news.models import Comment, News
 User = get_user_model()
 
 
+def _check(before_comment, after_comment):
+    """Вспомогательная функция для assert_comment_unchanged."""
+    assert before_comment.news == after_comment.news
+    assert before_comment.author == after_comment.author
+    assert before_comment.text == after_comment.text
+    assert before_comment.created == after_comment.created
+
+
 @pytest.fixture(autouse=True)
 def enable_db_access(db):
     """Включает доступ к БД для всех тестов."""
-    pass
 
 
 @pytest.fixture
@@ -97,12 +104,19 @@ def anon_client():
 @pytest.fixture
 def assert_comment_unchanged():
     """Проверяет неизменность комментария."""
-    def _check(before_comment, after_comment):
-        assert before_comment.news == after_comment.news
-        assert before_comment.author == after_comment.author
-        assert before_comment.text == after_comment.text
-        assert before_comment.created == after_comment.created
     return _check
+
+
+@pytest.fixture
+def before_comment(comment):
+    """Сохраняет состояние комментария до изменений."""
+    return comment
+
+
+@pytest.fixture
+def after_comment(comment):
+    """Сохраняет состояние комментария после изменений."""
+    return comment
 
 
 @pytest.fixture
