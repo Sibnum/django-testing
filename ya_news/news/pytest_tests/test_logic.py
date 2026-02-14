@@ -1,10 +1,10 @@
 from http import HTTPStatus
 
 import pytest
+from django.contrib.auth import get_user_model
 from pytest_django.asserts import assertRedirects
 from pytest_lazyfixture import lazy_fixture as lf
 
-from django.contrib.auth import get_user_model
 from news.models import Comment
 
 User = get_user_model()
